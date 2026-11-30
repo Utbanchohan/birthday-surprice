@@ -1,0 +1,207 @@
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 90;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--rose) 25%,
+    var(--gold) 60%,
+    var(--rose-soft) 90%,
+    transparent
+  );
+  box-shadow: 0 0 18px rgba(240, 106, 141, 0.65);
+  pointer-events: none;
+}
+
+.section-heading {
+  max-width: 780px;
+  margin: 0 auto clamp(2.5rem, 6vw, 4.5rem);
+  text-align: center;
+}
+
+.section-heading__eyebrow {
+  justify-content: center;
+  color: rgba(255, 194, 212, 0.72);
+}
+
+.section-heading__title {
+  margin-top: 1.2rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.4vw, 4.6rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: #f8e9ec;
+  text-shadow: 0 0 60px rgba(240, 106, 141, 0.12);
+}
+
+.section-heading__detail {
+  max-width: 34rem;
+  margin: 1.2rem auto 0;
+  color: var(--text-muted);
+  font-size: clamp(0.9rem, 1.3vw, 1rem);
+  font-weight: 300;
+  line-height: 1.8;
+  text-wrap: balance;
+}
+
+.cinematic-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cinematic-scene canvas {
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: pan-y;
+}
+
+.scene-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(240, 106, 141, 0.22),
+    transparent 55%
+  );
+}
+
+.scene-fallback::before {
+  content: '♥';
+  font-size: clamp(5rem, 14vw, 10rem);
+  color: var(--rose);
+  text-shadow:
+    0 0 30px rgba(240, 106, 141, 0.8),
+    0 0 90px rgba(240, 106, 141, 0.4);
+}
+
+.ambient-petals {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-petals span {
+  position: absolute;
+  top: -12%;
+  left: var(--left);
+  width: var(--size);
+  height: calc(var(--size) * 1.55);
+  border-radius: 70% 30% 60% 40% / 65% 45% 55% 35%;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 194, 212, 0.95),
+    rgba(137, 26, 62, 0.35)
+  );
+  opacity: var(--opacity);
+  filter: blur(0.2px);
+  transform: rotate(var(--rotate));
+  animation: petal-fall var(--duration) linear infinite;
+  animation-delay: var(--delay);
+  will-change: transform;
+}
+
+.ambient-petals__star {
+  width: var(--size) !important;
+  height: var(--size) !important;
+  border-radius: 50% !important;
+  background: radial-gradient(
+    circle,
+    #ffe9c4 0%,
+    rgba(240, 211, 160, 0.35) 40%,
+    transparent 72%
+  ) !important;
+  box-shadow: 0 0 12px rgba(240, 211, 160, 0.7);
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(var(--rotate));
+  }
+  100% {
+    transform: translate3d(var(--drift), 116vh, 0)
+      rotate(calc(var(--rotate) + 540deg));
+  }
+}
+
+.floating-heart {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  z-index: 0;
+  color: rgba(255, 157, 187, 0.52);
+  font-size: var(--size);
+  text-shadow:
+    0 0 14px rgba(240, 106, 141, 0.7),
+    0 0 36px rgba(240, 106, 141, 0.25);
+  pointer-events: none;
+  animation: heart-drift var(--duration) ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+
+@keyframes heart-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg) scale(0.9);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate3d(10px, -26px, 0) rotate(7deg) scale(1.08);
+    opacity: 0.66;
+  }
+}
+
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding: clamp(3rem, 7vw, 5rem) 1.5rem clamp(2.5rem, 5vw, 3.5rem);
+  color: rgba(247, 236, 239, 0.38);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.site-footer__line {
+  width: 3rem;
+  height: 1px;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(231, 182, 162, 0.6),
+    transparent
+  );
+}
+
+.site-footer p {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: center;
+}
+
+.site-footer__heart {
+  color: var(--rose);
+  font-size: 0.72rem;
+}
+
+.site-footer__date {
+  color: rgba(240, 211, 160, 0.5);
+}
+
+@media (max-width: 640px) {
+  .section-heading__title {
+    font-size: clamp(2.2rem, 10vw, 3.2rem);
+  }
+}

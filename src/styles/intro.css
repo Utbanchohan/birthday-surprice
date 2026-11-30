@@ -1,0 +1,210 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(84, 16, 40, 0.6), transparent 48%),
+    radial-gradient(circle at 12% 12%, rgba(240, 106, 141, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 72%, rgba(240, 211, 160, 0.08), transparent 38%),
+    #060205;
+}
+
+.intro__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.intro__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 2, 4, 0.88) 0%,
+      rgba(5, 2, 4, 0.25) 24%,
+      transparent 42%,
+      transparent 64%,
+      rgba(5, 2, 4, 0.92) 100%
+    ),
+    radial-gradient(
+      ellipse at 50% 52%,
+      transparent 28%,
+      rgba(5, 2, 4, 0.28) 66%,
+      rgba(5, 2, 4, 0.78) 100%
+    );
+}
+
+.intro__content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 100svh;
+  padding:
+    clamp(2rem, 6vh, 4.5rem)
+    clamp(1.25rem, 5vw, 3rem)
+    calc(clamp(1.4rem, 4.5vh, 3rem) + env(safe-area-inset-bottom));
+  text-align: center;
+  pointer-events: none;
+}
+
+.intro__top,
+.intro__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.intro__top {
+  transition:
+    opacity 0.8s ease,
+    transform 1s var(--ease-out);
+}
+
+.intro--burst .intro__top,
+.intro--leaving .intro__top {
+  opacity: 0;
+  transform: translateY(-14px);
+}
+
+.intro__eyebrow {
+  justify-content: center;
+  color: rgba(255, 194, 212, 0.78);
+  font-size: 0.6rem;
+  letter-spacing: 0.28em;
+}
+
+.intro__headline {
+  max-width: 22ch;
+  margin: 1rem auto 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3.3rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  color: #fae9ed;
+  text-shadow: 0 0 50px rgba(240, 106, 141, 0.16);
+}
+
+.intro__name-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+
+.intro__name-label {
+  color: rgba(240, 211, 160, 0.55);
+  font-size: 0.56rem;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+}
+
+.intro__name {
+  padding: 0.12em 0.18em 0.18em;
+  font-family: var(--font-script);
+  font-size: clamp(3.2rem, 8.5vw, 6.6rem);
+  line-height: 0.95;
+  color: #ffe5ec;
+  text-shadow:
+    0 0 18px rgba(255, 224, 232, 0.55),
+    0 0 60px rgba(240, 106, 141, 0.45),
+    0 0 120px rgba(240, 106, 141, 0.2);
+  animation: intro-name-glow 3.6s ease-in-out infinite;
+}
+
+@keyframes intro-name-glow {
+  0%,
+  100% {
+    text-shadow:
+      0 0 14px rgba(255, 224, 232, 0.35),
+      0 0 50px rgba(240, 106, 141, 0.28);
+  }
+  50% {
+    text-shadow:
+      0 0 28px rgba(255, 235, 240, 0.75),
+      0 0 95px rgba(240, 106, 141, 0.52),
+      0 0 150px rgba(240, 106, 141, 0.22);
+  }
+}
+
+.intro__button {
+  pointer-events: auto;
+}
+
+.intro__button-heart {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.intro__sound-note {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+  color: rgba(247, 236, 239, 0.34);
+  font-size: 0.56rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.intro__sound-note span {
+  color: rgba(240, 211, 160, 0.6);
+}
+
+.intro__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 242, 246, 0.95) 0%,
+    rgba(255, 194, 212, 0.5) 22%,
+    rgba(240, 106, 141, 0.16) 48%,
+    transparent 70%
+  );
+  filter: blur(12px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .intro__headline {
+    max-width: 13ch;
+    font-size: clamp(1.9rem, 8vw, 2.7rem);
+  }
+
+  .intro__name {
+    font-size: clamp(3.4rem, 17vw, 4.8rem);
+  }
+
+  .intro__eyebrow {
+    font-size: 0.54rem;
+    letter-spacing: 0.22em;
+  }
+
+  .intro__button {
+    width: min(100%, 20rem);
+  }
+}
+
+@media (max-height: 700px) {
+  .intro__content {
+    padding-top: 1.5rem;
+  }
+
+  .intro__headline {
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+  }
+
+  .intro__name {
+    font-size: clamp(2.8rem, 9vw, 4.4rem);
+  }
+}
