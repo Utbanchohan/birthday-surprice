@@ -3,6 +3,8 @@ export const recipient = {
   birthday: 'December 5',
 }
 
+export const dronePortraitImage = '/assets/images/drone-portrait.png'
+
 export const introCopy = {
   eyebrow: 'A little universe, made for one person',
   headline: 'Someone made something special for you...',

@@ -44,9 +44,12 @@ function CameraRig({ mode = 'intro', stage = 'idle', reducedMotion = false }) {
     const motion = reducedMotion ? 0 : 1
 
     const aspect = state.viewport.aspect || state.camera.aspect || 1
-    const portraitScale = THREE.MathUtils.clamp(1 / aspect, 1, 1.7)
+    const maxScale = mode === 'portrait' ? 1.4 : 1.7
+    const portraitScale = THREE.MathUtils.clamp(1 / aspect, 1, maxScale)
 
-    let targetZ = (mode === 'finale' ? 8.4 : 8) * portraitScale
+    let targetZ =
+      (mode === 'finale' ? 8.4 : mode === 'portrait' ? 7.4 : 8) *
+      portraitScale
     if (stage === 'glow') targetZ = 5.4 * portraitScale
     if (stage === 'burst' || stage === 'leaving') targetZ = 3.6 * portraitScale
 

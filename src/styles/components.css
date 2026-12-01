@@ -159,47 +159,6 @@
   }
 }
 
-.site-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.65rem;
-  padding: clamp(3rem, 7vw, 5rem) 1.5rem clamp(2.5rem, 5vw, 3.5rem);
-  color: rgba(247, 236, 239, 0.38);
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.site-footer__line {
-  width: 3rem;
-  height: 1px;
-  margin-bottom: 0.5rem;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(231, 182, 162, 0.6),
-    transparent
-  );
-}
-
-.site-footer p {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  justify-content: center;
-}
-
-.site-footer__heart {
-  color: var(--rose);
-  font-size: 0.72rem;
-}
-
-.site-footer__date {
-  color: rgba(240, 211, 160, 0.5);
-}
-
 @media (max-width: 640px) {
   .section-heading__title {
     font-size: clamp(2.2rem, 10vw, 3.2rem);

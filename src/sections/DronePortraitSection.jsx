@@ -1,0 +1,335 @@
+import { useEffect, useRef, useState } from 'react'
+import { motion, useInView } from 'framer-motion'
+import DronePortraitScene from '../components/DronePortraitScene'
+import { useDronePortrait } from '../hooks/useDronePortrait'
+import { dronePortraitImage, recipient } from '../data/content'
+import { clearPortraitCache } from '../utils/portraitParticles'
+
+const isDevelopment = import.meta.env.DEV
+const acceptedTypes = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+])
+const acceptedExtensions = /\.(png|jpe?g|webp)$/i
+
+const defaultSource = {
+  url: dronePortraitImage,
+  version: 'default',
+  isUpload: false,
+  name: 'drone-portrait.png',
+}
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 20, filter: 'blur(8px)' },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] },
+  },
+}
+
+function DronePortraitSection({ experienceStarted = true }) {
+  const sectionRef = useRef(null)
+  const fileInputRef = useRef(null)
+  const inView = useInView(sectionRef, { amount: 0.3, once: true })
+  const activeInView = useInView(sectionRef, { amount: 0.05 })
+
+  const [source, setSource] = useState(defaultSource)
+  const [replayKey, setReplayKey] = useState(0)
+  const [controlsVisible, setControlsVisible] = useState(true)
+  const [selectionError, setSelectionError] = useState('')
+  const [originalPreviewFailed, setOriginalPreviewFailed] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+
+  const { status, portrait, error } = useDronePortrait(
+    source.url,
+    source.version,
+  )
+
+  const started = experienceStarted && inView && status === 'ready'
+
+
+  useEffect(() => {
+    if (!isDevelopment) return undefined
+
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement))
+    }
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+    return () =>
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
+  }, [])
+
+  useEffect(
+    () => () => {
+      if (source.isUpload) {
+        URL.revokeObjectURL(source.url)
+      }
+    },
+    [source],
+  )
+
+  const openFilePicker = () => {
+    setSelectionError('')
+    fileInputRef.current?.click()
+  }
+
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+
+    if (!file) return
+
+    const isValidType =
+      acceptedTypes.has(file.type) || acceptedExtensions.test(file.name)
+
+    if (!isValidType) {
+      setSelectionError('Please choose a PNG, JPG, JPEG, or WebP image.')
+      return
+    }
+
+    clearPortraitCache()
+
+    const url = URL.createObjectURL(file)
+    setSelectionError('')
+    setOriginalPreviewFailed(false)
+    setControlsVisible(true)
+    setSource({
+      url,
+      version: `upload-${file.lastModified}-${file.size}-${Date.now()}`,
+      isUpload: true,
+      name: file.name,
+    })
+    setReplayKey((key) => key + 1)
+  }
+
+  const handleReplay = () => {
+    if (status !== 'ready') return
+    setReplayKey((key) => key + 1)
+  }
+
+  const handleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen()
+      } else {
+        await sectionRef.current?.requestFullscreen()
+      }
+    } catch {
+      setSelectionError('Fullscreen is unavailable in this browser.')
+    }
+  }
+
+  return (
+    <section
+      className="portrait-section"
+      id="portrait"
+      ref={sectionRef}
+      aria-labelledby="portrait-title"
+    >
+      <div className="portrait-section__backdrop" aria-hidden="true" />
+      <span className="portrait-ring portrait-ring--one" aria-hidden="true" />
+      <span className="portrait-ring portrait-ring--two" aria-hidden="true" />
+
+      <div className="portrait-section__scene">
+        {status === 'loading' && (
+          <div className="portrait-section__loading" role="status">
+            <span className="portrait-section__loading-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+            <p>Gathering your portrait...</p>
+          </div>
+        )}
+
+        {status === 'error' && (
+          <div className="portrait-section__error" role="alert">
+            <span className="portrait-section__error-mark" aria-hidden="true">
+              ✦
+            </span>
+            <p className="portrait-section__error-title">
+              The drone portrait could not be prepared.
+            </p>
+            <p className="portrait-section__error-detail">{error}</p>
+            {isDevelopment && (
+              <button
+                type="button"
+                className="portrait-dev-button"
+                onClick={openFilePicker}
+              >
+                Select an image
+              </button>
+            )}
+          </div>
+        )}
+
+        {status === 'ready' && portrait && (
+          <DronePortraitScene
+            key={`${source.version}-${replayKey}`}
+            portrait={portrait}
+            start={started}
+            active={experienceStarted && activeInView}
+            recipientName={recipient.name}
+          />
+        )}
+      </div>
+
+      <div className="portrait-section__vignette" aria-hidden="true" />
+
+      <div className="portrait-section__content">
+        <div className="portrait-section__top">
+          <motion.p
+            className="eyebrow portrait-section__eyebrow"
+            variants={fadeUp}
+            initial="hidden"
+            animate={inView ? 'visible' : 'hidden'}
+          >
+            <span className="eyebrow__line" aria-hidden="true" />
+            A portrait written in light
+            <span className="eyebrow__line" aria-hidden="true" />
+          </motion.p>
+        </div>
+
+      </div>
+
+      <h2 className="visually-hidden" id="portrait-title">
+        Happy Birthday, {recipient.name}
+      </h2>
+
+      {isDevelopment && (
+        <input
+          ref={fileInputRef}
+          className="portrait-dev-file"
+          type="file"
+          accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+          onChange={handleFileChange}
+        />
+      )}
+
+      {isDevelopment && controlsVisible && (
+        <aside
+          className="portrait-dev-panel"
+          aria-label="Drone portrait development preview"
+        >
+          <div className="portrait-dev-panel__header">
+            <span className="portrait-dev-panel__eyebrow">
+              Drone Portrait Lab
+            </span>
+            <span
+              className={`portrait-dev-panel__status portrait-dev-panel__status--${status}`}
+            >
+              {status}
+            </span>
+          </div>
+
+          <div className="portrait-dev-previews">
+            <figure className="portrait-dev-preview">
+              <div className="portrait-dev-preview__frame">
+                {originalPreviewFailed ? (
+                  <span className="portrait-dev-preview__empty">
+                    No image
+                  </span>
+                ) : (
+                  <img
+                    src={source.url}
+                    alt="Original portrait preview"
+                    onError={() => setOriginalPreviewFailed(true)}
+                  />
+                )}
+              </div>
+              <figcaption>Original Image Preview</figcaption>
+            </figure>
+
+            <figure className="portrait-dev-preview portrait-dev-preview--live">
+              <div className="portrait-dev-preview__frame">
+                <span
+                  className={`portrait-dev-live-dot portrait-dev-live-dot--${status}`}
+                />
+                <span>
+                  {status === 'ready'
+                    ? 'Live'
+                    : status === 'loading'
+                      ? 'Processing'
+                      : 'Unavailable'}
+                </span>
+              </div>
+              <figcaption>Drone Portrait Preview</figcaption>
+            </figure>
+          </div>
+
+          <div className="portrait-dev-actions">
+            <button
+              type="button"
+              className="portrait-dev-button"
+              onClick={openFilePicker}
+            >
+              Upload Image
+            </button>
+            <button
+              type="button"
+              className="portrait-dev-button"
+              onClick={openFilePicker}
+            >
+              Change Image
+            </button>
+            <button
+              type="button"
+              className="portrait-dev-button"
+              onClick={handleReplay}
+              disabled={status !== 'ready'}
+            >
+              Replay Animation
+            </button>
+            <button
+              type="button"
+              className="portrait-dev-button"
+              onClick={handleFullscreen}
+            >
+              {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Preview'}
+            </button>
+            <button
+              type="button"
+              className="portrait-dev-button portrait-dev-button--quiet"
+              onClick={() => setControlsVisible(false)}
+            >
+              Hide Controls
+            </button>
+          </div>
+
+          {selectionError && (
+            <p className="portrait-dev-message portrait-dev-message--error">
+              {selectionError}
+            </p>
+          )}
+
+          <p className="portrait-dev-count">
+            {portrait
+              ? `${portrait.count.toLocaleString()} particles`
+              : 'No particles yet'}
+          </p>
+
+          <p className="portrait-dev-note">
+            Final image: <code>public/assets/images/drone-portrait.png</code>
+          </p>
+        </aside>
+      )}
+
+      {isDevelopment && !controlsVisible && (
+        <button
+          type="button"
+          className="portrait-dev-show-controls"
+          onClick={() => setControlsVisible(true)}
+        >
+          Show Controls
+        </button>
+      )}
+    </section>
+  )
+}
+
+export default DronePortraitSection

@@ -1,19 +1,35 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "oxc"],
+  "plugins": [
+    "react",
+    "oxc"
+  ],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ]
   },
   "overrides": [
     {
       "files": [
         "src/components/GoldenParticles.jsx",
-        "src/components/RosePetals.jsx"
+        "src/components/RosePetals.jsx",
+        "src/components/ParticlePortrait.jsx",
+        "src/components/DroneGreeting.jsx",
+        "src/components/Fireworks.jsx",
+        "src/components/DronePortraitScene.jsx"
       ],
       "rules": {
         "react/immutability": "off"
       }
     }
+  ],
+  "ignorePatterns": [
+    "public/**",
+    "dist/**"
   ]
 }

@@ -17,7 +17,10 @@ export function useBackgroundMusic(src, { volume = 0.5 } = {}) {
     const step = (now) => {
       const progress = Math.min((now - startTime) / duration, 1)
       const eased = 1 - Math.pow(1 - progress, 3)
-      audio.volume = startVolume + (clampedTarget - startVolume) * eased
+      audio.volume = Math.min(
+        1,
+        Math.max(0, startVolume + (clampedTarget - startVolume) * eased),
+      )
 
       if (progress < 1) {
         fadeFrameRef.current = requestAnimationFrame(step)

@@ -6,6 +6,7 @@ import './styles/components.css'
 import './styles/intro.css'
 import './styles/sections.css'
 import './styles/cake.css'
+import './styles/portrait.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

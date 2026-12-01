@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import Intro from './components/Intro'
 import ScrollProgress from './components/ScrollProgress'
-import SiteFooter from './components/SiteFooter'
 import { recipient } from './data/content'
 import { useBackgroundMusic } from './hooks/useBackgroundMusic'
 import FinaleSection from './sections/FinaleSection'
+import DronePortraitSection from './sections/DronePortraitSection'
 import LetterSection from './sections/LetterSection'
 import RevealHero from './sections/RevealHero'
 
@@ -46,12 +46,12 @@ function App() {
         inert={!introComplete}
       >
         <main>
+          <DronePortraitSection experienceStarted={introComplete} />
           <RevealHero started={introComplete} />
           <LetterSection />
           <FinaleSection />
         </main>
 
-        <SiteFooter />
       </div>
 
       {!introComplete && (
