@@ -183,7 +183,7 @@ The project uses JavaScript and JSX. It is not a TypeScript project.
   - Fullscreen Preview
   - Hide Controls
 - Uploads are local only. There is no backend, external API, or upload of the image anywhere.
-- Upload controls are hidden in the production build.
+- Upload controls are hidden in normal production mode, but available through the local setup link.
 - The original photograph is never modified or overwritten.
 - Direct Canvas API pixel-to-particle conversion:
   - Supported formats: PNG, JPG, JPEG, WebP.
@@ -304,6 +304,7 @@ birthday-surprise/
         ├── glowPointsMaterial.js
         ├── heartGeometry.js
         ├── portraitParticles.js
+        ├── portraitStorage.js
         └── seededRandom.js
 ```
 
@@ -369,6 +370,10 @@ birthday-surprise/
   - One particle per pixel of the processed image, with no random sampling gaps.
   - Luminance-to-gold mapping and oval edge fade.
   - In-memory result cache.
+
+- `src/utils/portraitStorage.js`
+  - Stores the locally selected portrait in IndexedDB.
+  - Lets mobile users keep their chosen photo across reloads on that device.
 
 - `src/utils/dotText.js`
   - Canvas layout for the gold dot-matrix greeting below the portrait.
@@ -588,7 +593,7 @@ URL:  /assets/images/drone-portrait.png
 
 The production experience loads this fixed local image automatically. Every visitor sees the same final portrait.
 
-In development, the section includes a preview lab. Upload controls are not present in the production build.
+In development, the section includes a preview lab. In production, open `?setup=1` to access the same local upload/preview lab. Uploads are stored only in the browser's IndexedDB on that device.
 
 The original image is read by the browser and is never overwritten.
 
@@ -901,7 +906,8 @@ The drone portrait was reworked to prioritize exact image accuracy and add a dev
 - Added development-only Upload Image and Change Image controls.
 - Added Original Image Preview and particle count display.
 - Added Replay Animation, Fullscreen Preview, and Hide/Show Controls.
-- Kept upload controls out of the production build.
+- Kept the setup lab hidden in normal production mode behind `?setup=1`.
+- Persisted the selected portrait locally in IndexedDB for the device.
 - Added automatic loading of the fixed production portrait.
 - Added a soft oval night-sky fade while preserving the full uploaded image.
 - Switched to direct Canvas API pixel extraction.
@@ -967,7 +973,7 @@ The gallery was removed by request. Reintroducing it would require re-adding:
 - The image is processed locally in the browser with the Canvas API. No external image-processing API is used.
 - The original image is never modified or uploaded to a server.
 - Development mode provides upload, change image, original preview, replay, fullscreen, and hide/show controls.
-- Upload controls are hidden in production.
+- Upload controls are hidden in normal production; use `?setup=1` for the local setup lab.
 - Finalize the chosen image by saving it manually at `public/assets/images/drone-portrait.png`.
 - The portrait section is the first main section after the intro and starts automatically.
 - The greeting is rendered below the portrait in matching gold drone dots.

@@ -4,8 +4,13 @@ import DronePortraitScene from '../components/DronePortraitScene'
 import { useDronePortrait } from '../hooks/useDronePortrait'
 import { dronePortraitImage, recipient } from '../data/content'
 import { clearPortraitCache } from '../utils/portraitParticles'
+import { loadPortraitFile, savePortraitFile } from '../utils/portraitStorage'
 
 const isDevelopment = import.meta.env.DEV
+const isSetupMode =
+  isDevelopment ||
+  (typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('setup') === '1')
 const acceptedTypes = new Set([
   'image/png',
   'image/jpeg',
@@ -50,10 +55,33 @@ function DronePortraitSection({ experienceStarted = true }) {
   )
 
   const started = experienceStarted && inView && status === 'ready'
-
+  const controlsEnabled = isSetupMode
 
   useEffect(() => {
-    if (!isDevelopment) return undefined
+    let cancelled = false
+
+    loadPortraitFile()
+      .then((file) => {
+        if (!file || cancelled) return
+
+        const url = URL.createObjectURL(file)
+        setSource({
+          url,
+          version: `stored-${file.size}-${file.lastModified || Date.now()}`,
+          isUpload: true,
+          name: 'Saved portrait',
+        })
+        setReplayKey((key) => key + 1)
+      })
+      .catch(() => {})
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!controlsEnabled) return undefined
 
     const handleFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement))
@@ -62,7 +90,7 @@ function DronePortraitSection({ experienceStarted = true }) {
     document.addEventListener('fullscreenchange', handleFullscreenChange)
     return () =>
       document.removeEventListener('fullscreenchange', handleFullscreenChange)
-  }, [])
+  }, [controlsEnabled])
 
   useEffect(
     () => () => {
@@ -95,6 +123,7 @@ function DronePortraitSection({ experienceStarted = true }) {
     clearPortraitCache()
 
     const url = URL.createObjectURL(file)
+    void savePortraitFile(file).catch(() => {})
     setSelectionError('')
     setOriginalPreviewFailed(false)
     setControlsVisible(true)
@@ -156,7 +185,7 @@ function DronePortraitSection({ experienceStarted = true }) {
               The drone portrait could not be prepared.
             </p>
             <p className="portrait-section__error-detail">{error}</p>
-            {isDevelopment && (
+            {controlsEnabled && (
               <button
                 type="button"
                 className="portrait-dev-button"
@@ -201,7 +230,7 @@ function DronePortraitSection({ experienceStarted = true }) {
         Happy Birthday, {recipient.name}
       </h2>
 
-      {isDevelopment && (
+      {controlsEnabled && (
         <input
           ref={fileInputRef}
           className="portrait-dev-file"
@@ -211,7 +240,7 @@ function DronePortraitSection({ experienceStarted = true }) {
         />
       )}
 
-      {isDevelopment && controlsVisible && (
+      {controlsEnabled && controlsVisible && (
         <aside
           className="portrait-dev-panel"
           aria-label="Drone portrait development preview"
@@ -319,7 +348,7 @@ function DronePortraitSection({ experienceStarted = true }) {
         </aside>
       )}
 
-      {isDevelopment && !controlsVisible && (
+      {controlsEnabled && !controlsVisible && (
         <button
           type="button"
           className="portrait-dev-show-controls"
