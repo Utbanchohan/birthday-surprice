@@ -48,6 +48,7 @@ function DronePortraitSection({ experienceStarted = true }) {
   const [selectionError, setSelectionError] = useState('')
   const [originalPreviewFailed, setOriginalPreviewFailed] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [hasCustomPortrait, setHasCustomPortrait] = useState(false)
 
   const { status, portrait, error } = useDronePortrait(
     source.url,
@@ -72,6 +73,7 @@ function DronePortraitSection({ experienceStarted = true }) {
           name: 'Saved portrait',
         })
         setReplayKey((key) => key + 1)
+        setHasCustomPortrait(true)
       })
       .catch(() => {})
 
@@ -133,6 +135,7 @@ function DronePortraitSection({ experienceStarted = true }) {
       isUpload: true,
       name: file.name,
     })
+    setHasCustomPortrait(true)
     setReplayKey((key) => key + 1)
   }
 
@@ -230,15 +233,28 @@ function DronePortraitSection({ experienceStarted = true }) {
         Happy Birthday, {recipient.name}
       </h2>
 
-      {controlsEnabled && (
-        <input
-          ref={fileInputRef}
-          className="portrait-dev-file"
-          type="file"
-          accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-          onChange={handleFileChange}
-        />
+      {!isDevelopment && (!hasCustomPortrait || status === 'error') && (
+        <div className="portrait-uploader">
+          <span className="portrait-uploader__text">
+            Add your own photo to create a drone portrait
+          </span>
+          <button
+            type="button"
+            className="portrait-uploader__button"
+            onClick={openFilePicker}
+          >
+            Upload Image
+          </button>
+        </div>
       )}
+
+      <input
+        ref={fileInputRef}
+        className="portrait-dev-file"
+        type="file"
+        accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+        onChange={handleFileChange}
+      />
 
       {controlsEnabled && controlsVisible && (
         <aside

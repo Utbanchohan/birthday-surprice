@@ -58,6 +58,55 @@
   transform: rotate(16deg) skewY(9deg);
 }
 
+.portrait-uploader {
+  position: absolute;
+  top: clamp(6.5rem, 12vh, 8.5rem);
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  width: min(92%, 24rem);
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(255, 194, 212, 0.22);
+  border-radius: 1rem;
+  background: rgba(14, 6, 13, 0.72);
+  text-align: center;
+  transform: translateX(-50%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  pointer-events: auto;
+}
+
+.portrait-uploader__text {
+  color: rgba(247, 236, 239, 0.66);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+.portrait-uploader__button {
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(255, 194, 212, 0.34);
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 209, 222, 0.9),
+    rgba(240, 106, 141, 0.9)
+  );
+  color: #250711;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.portrait-uploader__button:hover {
+  border-color: rgba(255, 220, 230, 0.8);
+}
+
 .portrait-section__scene {
   position: absolute;
   inset: 0;
