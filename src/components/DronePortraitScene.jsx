@@ -46,9 +46,10 @@ function DronePortraitScene({ portrait, start, active, recipientName }) {
       () => setShowFireworks(true),
       formationDuration + 700,
     )
+    const greetingLead = reducedMotion ? 1000 : 1500
     const greetingTimer = setTimeout(
       () => setShowGreeting(true),
-      formationDuration + 2000,
+      Math.max(0, formationDuration - greetingLead),
     )
 
     return () => {
