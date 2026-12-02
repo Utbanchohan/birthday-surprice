@@ -44,7 +44,7 @@ The website currently follows this flow:
    - The scene starts as a dark night sky at the top of the experience.
    - Thousands of drones rise from below toward their assigned image pixels.
    - The exact portrait forms from particles and holds indefinitely.
-   - The portrait is rendered as warm gold drone dots with a soft oval night-sky fade.
+   - The portrait is rendered as full-color drone dots with a soft oval night-sky fade.
    - Two seconds after the portrait forms, a gold dot-matrix greeting appears below it: "HAPPY BIRTHDAY" and the recipient's name.
    - The greeting is made of the same drone particles and is not a DOM overlay.
    - Romantic fireworks loop outside the image area.
@@ -189,23 +189,22 @@ The project uses JavaScript and JSX. It is not a TypeScript project.
   - Supported formats: PNG, JPG, JPEG, WebP.
   - Image is scaled with its aspect ratio preserved.
   - Fully transparent pixels are the only pixels ignored.
-  - Local client-side selfie segmentation removes the background for a clean drone cutout.
-  - If no person is detected, it falls back to the gold oval treatment.
+  - The complete uploaded image is rendered, with no background removal.
   - No cropping or distortion.
   - One particle per pixel of the processed image, with no random sampling gaps.
-  - Luminance mapped to a warm gold/ivory drone palette.
+  - Original RGB colors preserved from the image.
   - Soft oval edge fade so the portrait floats in the night sky.
 - Adaptive high-density particle budgets:
-  - Mobile: 90,000 to 120,000 particles depending on device capability.
-  - Tablet: 110,000 to 130,000 particles.
-  - Desktop: 130,000 to 150,000 particles.
+  - Mobile: 180,000 to 220,000 particles depending on device capability.
+  - Tablet: 210,000 to 240,000 particles.
+  - Desktop: 260,000 to 300,000 particles.
 - Animation sequence starts automatically when the section enters view:
   1. The section starts as a dark night sky.
   2. Thousands of glowing drones rise from below.
   3. Each drone moves toward its assigned image pixel.
-  4. The gold dot portrait gradually forms.
+  4. The full-color dot portrait gradually forms.
   5. The completed portrait holds indefinitely.
-  6. Two seconds later, the recipient's name and "HAPPY BIRTHDAY" form below in matching gold drone dots.
+  6. Two seconds later, the recipient's name and "HAPPY BIRTHDAY" form below as gold dot-matrix text.
   7. Subtle romantic fireworks and sky rings surround the portrait.
 - The portrait is rendered entirely from individual particles. It is not a normal photograph with a particle overlay.
 - The particle formation is shader-driven, so the browser does not update every particle position on the CPU each frame.
@@ -251,10 +250,6 @@ birthday-surprise/
 ├── README.md
 ├── public/
 │   ├── favicon.svg
-│   ├── mediapipe/
-│   │   └── wasm/
-│   ├── models/
-│   │   └── selfie_segmenter.tflite
 │   └── assets/
 │       ├── images/
 │       │   ├── .gitkeep
@@ -312,7 +307,7 @@ birthday-surprise/
         └── seededRandom.js
 ```
 
-`drone-portrait.png` and `birthday-song.mp3` are expected to be provided manually by the project owner. They are not generated or included by the project.
+`drone-portrait.png` is included in `public/assets/images/`. `birthday-song.mp3` is still expected to be added manually by the project owner.
 
 ### Key Files
 
@@ -377,10 +372,6 @@ birthday-surprise/
 
 - `src/utils/dotText.js`
   - Canvas layout for the gold dot-matrix greeting below the portrait.
-
-- `@mediapipe/tasks-vision`
-  - Local selfie-segmentation model runtime.
-  - Loaded dynamically for portrait processing.
 
 - `src/utils/glowPointsMaterial.js`
   - Shared circular point shader.
@@ -627,24 +618,23 @@ The processing pipeline lives in `src/utils/portraitParticles.js`.
 3. Read pixels using `CanvasRenderingContext2D.getImageData`.
 4. Ignore only pixels whose alpha is exactly zero.
 5. Downscale the image so its pixel count fits the particle budget, then use every pixel as a particle.
-6. Run local selfie segmentation when available and keep only person pixels.
-7. Map image luminance to the warm gold/ivory drone palette.
-8. Apply a soft oval night-sky edge fade.
-9. Convert sampled pixels into particle target coordinates.
-10. Generate independent start positions below the screen for the drone rise.
-11. Cache the processed result in memory.
+6. Preserve the original RGB pixel colors.
+7. Apply a soft oval night-sky edge fade.
+8. Convert sampled pixels into particle target coordinates.
+9. Generate independent start positions below the screen for the drone rise.
+10. Cache the processed result in memory.
 
-The selfie segmentation model and WASM runtime are stored locally in `public/models` and `public/mediapipe`. No external image API is called. If segmentation cannot find a person, the portrait falls back to the gold oval treatment.
+The complete uploaded image is kept; only the oval edge fade is applied for the night-sky composition.
 
 ### Particle Budget
 
 | Device | Particle count |
 | --- | --- |
-| Mobile, lower capability | 90,000 |
-| Mobile, mid capability | 100,000 |
-| Mobile, high capability | 120,000 |
-| Tablet | 110,000 to 130,000 |
-| Desktop | 130,000 to 150,000 |
+| Mobile, lower capability | 180,000 |
+| Mobile, mid capability | 200,000 |
+| Mobile, high capability | 220,000 |
+| Tablet | 210,000 to 240,000 |
+| Desktop | 260,000 to 300,000 |
 
 The actual count can be lower when the image contains transparent pixels or when the requested count exceeds the number of image pixels.
 
@@ -655,7 +645,7 @@ Once the section enters view and the image is ready:
 1. The canvas starts almost completely dark.
 2. Glowing drones begin below the visible area.
 3. Each drone moves toward its assigned original-image pixel.
-4. The gold dot portrait gradually forms.
+4. The full-color dot portrait gradually forms.
 5. The completed portrait holds indefinitely.
 6. Two seconds later, "HAPPY BIRTHDAY" and the recipient's name form below as gold drone dots.
 7. Subtle romantic fireworks and dotted sky rings surround the scene.
@@ -775,7 +765,7 @@ A thin rose/gold progress bar tracks page scroll after the intro.
 - Particle counts are intentionally limited for ambient scenes.
 - The finale canvas only renders continuously while in view.
 - The drone portrait canvas only renders continuously while in view.
-- Portrait density adapts from about 90,000 particles on lower-capability mobile devices up to about 150,000 on desktop.
+- Portrait density adapts from about 180,000 particles on lower-capability mobile devices up to about 300,000 on desktop.
 - The drone formation is evaluated in the vertex shader instead of looping over every particle in JavaScript each frame.
 - Processed portrait data is cached for the current session.
 - Uploading a new image clears the old portrait cache.
@@ -913,7 +903,7 @@ The drone portrait was reworked to prioritize exact image accuracy and add a dev
 - Added Replay Animation, Fullscreen Preview, and Hide/Show Controls.
 - Kept upload controls out of the production build.
 - Added automatic loading of the fixed production portrait.
-- Added local person segmentation for a clean drone-show cutout with a gold-oval fallback.
+- Added a soft oval night-sky fade while preserving the full uploaded image.
 - Switched to direct Canvas API pixel extraction.
 - Switched to complete pixel coverage: one particle per pixel of a downscaled image.
 - Tuned the portrait to a gold dot-matrix drone-show style.

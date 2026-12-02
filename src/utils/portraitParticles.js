@@ -15,7 +15,7 @@ export function clearPortraitCache() {
 }
 
 export function getPortraitParticleBudget() {
-  if (typeof window === 'undefined') return 90000
+  if (typeof window === 'undefined') return 180000
 
   const width = window.innerWidth
   const cores = navigator.hardwareConcurrency || 4
@@ -23,17 +23,17 @@ export function getPortraitParticleBudget() {
   const isTablet = width <= 1024
 
   if (isMobile) {
-    if (cores >= 8) return 120000
-    if (cores >= 6) return 100000
-    return 90000
+    if (cores >= 8) return 220000
+    if (cores >= 6) return 200000
+    return 180000
   }
 
   if (isTablet) {
-    return cores >= 8 ? 130000 : 110000
+    return cores >= 8 ? 240000 : 210000
   }
 
-  if (cores >= 4) return 150000
-  return 130000
+  if (cores >= 4) return 300000
+  return 260000
 }
 
 export function fitPortrait(aspect) {
@@ -59,66 +59,9 @@ function loadImage(src) {
   })
 }
 
-let segmenterPromise = null
-
-async function getSegmenter() {
-  if (!segmenterPromise) {
-    segmenterPromise = (async () => {
-      const { FilesetResolver, ImageSegmenter } = await import(
-        '@mediapipe/tasks-vision'
-      )
-      const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm')
-      return ImageSegmenter.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath: '/models/selfie_segmenter.tflite',
-          delegate: 'CPU',
-        },
-        runningMode: 'IMAGE',
-        outputCategoryMask: true,
-        outputConfidenceMasks: false,
-      })
-    })().catch((error) => {
-      segmenterPromise = null
-      throw error
-    })
-  }
-
-  return segmenterPromise
-}
-
-async function getPersonMask(canvas) {
-  const segmenter = await getSegmenter()
-  const result = segmenter.segment(canvas)
-  const mask = result.categoryMask
-
-  if (!mask) {
-    result.close()
-    return null
-  }
-
-  const data = new Uint8Array(mask.getAsUint8Array())
-  const width = mask.width
-  const height = mask.height
-
-  result.close()
-
-  let foreground = 0
-  for (let index = 0; index < data.length; index += 1) {
-    if (data[index] === 0) foreground += 1
-  }
-
-  const ratio = foreground / data.length
-
-  if (ratio < 0.03 || ratio > 0.97) {
-    return null
-  }
-
-  return { data, width, height }
-}
-
 export function processPortrait(
   src,
-  { particleCount = 90000, version = 'default' } = {},
+  { particleCount = 180000, version = 'default' } = {},
 ) {
   const count = Math.max(1, Math.round(particleCount))
   const cacheKey = `${src}|${count}|${version}`
@@ -149,41 +92,13 @@ export function processPortrait(
     const context = canvas.getContext('2d', { willReadFrequently: true })
     context.drawImage(image, 0, 0, width, height)
 
-    const imageData = context.getImageData(0, 0, width, height)
-    const pixels = imageData.data
-
-    let personMask = null
-
-    try {
-      personMask = await getPersonMask(canvas)
-    } catch {
-      personMask = null
-    }
+    const pixels = context.getImageData(0, 0, width, height).data
+    const aspect = width / height
+    const { worldWidth, worldHeight } = fitPortrait(aspect)
 
     let opaqueCount = 0
-    for (let pixelY = 0; pixelY < height; pixelY += 1) {
-      for (let pixelX = 0; pixelX < width; pixelX += 1) {
-        const index = pixelY * width + pixelX
-
-        if (pixels[index * 4 + 3] === 0) continue
-
-        if (personMask) {
-          const maskX = Math.min(
-            personMask.width - 1,
-            Math.floor((pixelX / width) * personMask.width),
-          )
-          const maskY = Math.min(
-            personMask.height - 1,
-            Math.floor((pixelY / height) * personMask.height),
-          )
-          const maskValue =
-            personMask.data[maskY * personMask.width + maskX]
-
-          if (maskValue !== 0) continue
-        }
-
-        opaqueCount += 1
-      }
+    for (let index = 0; index < width * height; index += 1) {
+      if (pixels[index * 4 + 3] > 0) opaqueCount += 1
     }
 
     if (opaqueCount === 0) {
@@ -191,8 +106,6 @@ export function processPortrait(
     }
 
     const random = createRandom(width * height + opaqueCount + 17)
-    const aspect = width / height
-    const { worldWidth, worldHeight } = fitPortrait(aspect)
     const positions = new Float32Array(opaqueCount * 3)
     const startPositions = new Float32Array(opaqueCount * 3)
     const colors = new Float32Array(opaqueCount * 3)
@@ -205,24 +118,11 @@ export function processPortrait(
 
         if (pixels[pixelOffset + 3] === 0) continue
 
-        if (personMask) {
-          const maskX = Math.min(
-            personMask.width - 1,
-            Math.floor((pixelX / width) * personMask.width),
-          )
-          const maskY = Math.min(
-            personMask.height - 1,
-            Math.floor((pixelY / height) * personMask.height),
-          )
-          const maskValue =
-            personMask.data[maskY * personMask.width + maskX]
-
-          if (maskValue !== 0) continue
-        }
-
         const offset = sampleIndex * 3
-        const worldX = ((pixelX + 0.5) / width - 0.5) * worldWidth
-        const worldY = (0.5 - (pixelY + 0.5) / height) * worldHeight
+        const normalizedX = (pixelX + 0.5) / width - 0.5
+        const normalizedY = (pixelY + 0.5) / height - 0.5
+        const worldX = normalizedX * worldWidth
+        const worldY = (0.5 - (normalizedY + 0.5)) * worldHeight
 
         positions[offset] = worldX
         positions[offset + 1] = worldY
@@ -236,31 +136,24 @@ export function processPortrait(
         const red = pixels[pixelOffset] / 255
         const green = pixels[pixelOffset + 1] / 255
         const blue = pixels[pixelOffset + 2] / 255
-        const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
-        const warmth = Math.min(1, Math.max(0, Math.pow(luminance, 0.9) * 1.15))
-
-        const normalizedX = (pixelX / width - 0.5) * 2
-        const normalizedY = (pixelY / height - 0.5) * 2
-        const distance = Math.sqrt(
-          normalizedX * normalizedX + normalizedY * normalizedY,
-        )
+        const edgeX = (pixelX / width - 0.5) * 2
+        const edgeY = (pixelY / height - 0.5) * 2
+        const distance = Math.sqrt(edgeX * edgeX + edgeY * edgeY)
         const edgeFade = 1 - smoothstep(0.78, 1.05, distance)
 
-        colors[offset] = (0.34 + warmth * 0.66) * edgeFade
-        colors[offset + 1] = (0.16 + warmth * 0.77) * edgeFade
-        colors[offset + 2] = (0.1 + warmth * 0.68) * edgeFade
+        colors[offset] = red * edgeFade
+        colors[offset + 1] = green * edgeFade
+        colors[offset + 2] = blue * edgeFade
 
         sampleIndex += 1
       }
     }
 
-    const particleLength = sampleIndex * 3
-
     return {
       count: sampleIndex,
-      positions: positions.subarray(0, particleLength),
-      startPositions: startPositions.subarray(0, particleLength),
-      colors: colors.subarray(0, particleLength),
+      positions: positions.subarray(0, sampleIndex * 3),
+      startPositions: startPositions.subarray(0, sampleIndex * 3),
+      colors: colors.subarray(0, sampleIndex * 3),
       width,
       height,
       sourceWidth,
