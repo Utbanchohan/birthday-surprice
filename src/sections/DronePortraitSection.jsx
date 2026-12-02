@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import DronePortraitScene from '../components/DronePortraitScene'
 import { useDronePortrait } from '../hooks/useDronePortrait'
-import { dronePortraitImage, recipient } from '../data/content'
+import { recipient } from '../data/content'
 import { clearPortraitCache } from '../utils/portraitParticles'
-import { loadPortraitFile, savePortraitFile } from '../utils/portraitStorage'
 
 const isDevelopment = import.meta.env.DEV
 const isSetupMode =
@@ -20,10 +19,10 @@ const acceptedTypes = new Set([
 const acceptedExtensions = /\.(png|jpe?g|webp)$/i
 
 const defaultSource = {
-  url: dronePortraitImage,
-  version: 'default',
+  url: null,
+  version: 'none',
   isUpload: false,
-  name: 'drone-portrait.png',
+  name: 'No photo yet',
 }
 
 const fadeUp = {
@@ -59,26 +58,8 @@ function DronePortraitSection({ experienceStarted = true }) {
   const controlsEnabled = isSetupMode
 
   useEffect(() => {
-    let cancelled = false
-
-    loadPortraitFile()
-      .then((file) => {
-        if (!file || cancelled) return
-
-        const url = URL.createObjectURL(file)
-        setSource({
-          url,
-          version: `stored-${file.size}-${file.lastModified || Date.now()}`,
-          isUpload: true,
-          name: 'Saved portrait',
-        })
-        setReplayKey((key) => key + 1)
-        setHasCustomPortrait(true)
-      })
-      .catch(() => {})
-
-    return () => {
-      cancelled = true
+    if (typeof indexedDB !== 'undefined') {
+      indexedDB.deleteDatabase('birthday-surprise')
     }
   }, [])
 
@@ -125,7 +106,6 @@ function DronePortraitSection({ experienceStarted = true }) {
     clearPortraitCache()
 
     const url = URL.createObjectURL(file)
-    void savePortraitFile(file).catch(() => {})
     setSelectionError('')
     setOriginalPreviewFailed(false)
     setControlsVisible(true)
@@ -179,7 +159,7 @@ function DronePortraitSection({ experienceStarted = true }) {
           </div>
         )}
 
-        {status === 'error' && (
+        {hasCustomPortrait && status === 'error' && (
           <div className="portrait-section__error" role="alert">
             <span className="portrait-section__error-mark" aria-hidden="true">
               ✦
