@@ -4,6 +4,7 @@ import DronePortraitScene from '../components/DronePortraitScene'
 import { useDronePortrait } from '../hooks/useDronePortrait'
 import { recipient } from '../data/content'
 import { clearPortraitCache } from '../utils/portraitParticles'
+import { loadPortraitFile, savePortraitFile } from '../utils/portraitStorage'
 
 const isDevelopment = import.meta.env.DEV
 const isSetupMode =
@@ -48,6 +49,7 @@ function DronePortraitSection({ experienceStarted = true }) {
   const [originalPreviewFailed, setOriginalPreviewFailed] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [hasCustomPortrait, setHasCustomPortrait] = useState(false)
+  const [storageReady, setStorageReady] = useState(false)
 
   const { status, portrait, error } = useDronePortrait(
     source.url,
@@ -58,8 +60,39 @@ function DronePortraitSection({ experienceStarted = true }) {
   const controlsEnabled = isSetupMode
 
   useEffect(() => {
-    if (typeof indexedDB !== 'undefined') {
-      indexedDB.deleteDatabase('birthday-surprise')
+    let cancelled = false
+
+    const loadSavedPortrait = async () => {
+      try {
+        const file = await loadPortraitFile()
+
+        if (cancelled || !file) return
+
+        const url = URL.createObjectURL(file)
+
+        if (cancelled) {
+          URL.revokeObjectURL(url)
+          return
+        }
+
+        setSource({
+          url,
+          version: `stored-${file.lastModified ?? 0}-${file.size ?? 0}`,
+          isUpload: true,
+          name: file.name || 'Saved portrait',
+        })
+        setHasCustomPortrait(true)
+      } catch {
+        // No saved image or storage is unavailable.
+      } finally {
+        if (!cancelled) setStorageReady(true)
+      }
+    }
+
+    void loadSavedPortrait()
+
+    return () => {
+      cancelled = true
     }
   }, [])
 
@@ -117,6 +150,12 @@ function DronePortraitSection({ experienceStarted = true }) {
     })
     setHasCustomPortrait(true)
     setReplayKey((key) => key + 1)
+
+    void savePortraitFile(file).catch(() => {
+      setSelectionError(
+        'This photo will show now, but it could not be saved for next time.',
+      )
+    })
   }
 
   const handleReplay = () => {
@@ -213,17 +252,17 @@ function DronePortraitSection({ experienceStarted = true }) {
         Happy Birthday, {recipient.name}
       </h2>
 
-      {!isDevelopment && (!hasCustomPortrait || status === 'error') && (
+      {!isDevelopment && storageReady && (!hasCustomPortrait || status === 'error') && (
         <div className="portrait-uploader">
           <span className="portrait-uploader__text">
-            Add your own photo to create a drone portrait
+            Upload your own photo to see yourself in the surprise
           </span>
           <button
             type="button"
             className="portrait-uploader__button"
             onClick={openFilePicker}
           >
-            Upload Image
+            Upload Your Photo
           </button>
         </div>
       )}
@@ -339,7 +378,7 @@ function DronePortraitSection({ experienceStarted = true }) {
           </p>
 
           <p className="portrait-dev-note">
-            Final image: <code>public/assets/images/drone-portrait.png</code>
+            Saved portrait: browser storage
           </p>
         </aside>
       )}

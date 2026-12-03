@@ -81,7 +81,7 @@
 
 .portrait-uploader__text {
   color: rgba(247, 236, 239, 0.66);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   line-height: 1.5;
 }
@@ -96,7 +96,7 @@
     rgba(240, 106, 141, 0.9)
   );
   color: #250711;
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;

@@ -7,6 +7,8 @@ import './styles/intro.css'
 import './styles/sections.css'
 import './styles/cake.css'
 import './styles/portrait.css'
+import './styles/game.css'
+import './styles/final-portrait.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

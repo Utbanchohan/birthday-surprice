@@ -86,7 +86,7 @@ function RevealHero({ started }) {
 
         <motion.a
           className="reveal-hero__scroll"
-          href="#letter"
+          href="#game"
           variants={item}
         >
           <span>Scroll gently</span>

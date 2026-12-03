@@ -1,0 +1,158 @@
+.final-portrait-section {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #030103;
+}
+
+.final-portrait-section__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      rgba(70, 16, 38, 0.2),
+      transparent 48%
+    ),
+    #030103;
+}
+
+.final-portrait-section__petals {
+  z-index: 0;
+}
+
+.final-portrait-section__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.final-portrait-section__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(3, 1, 3, 0.7) 0%,
+    transparent 20%,
+    transparent 80%,
+    rgba(3, 1, 3, 0.78) 100%
+  );
+}
+
+.final-portrait-section__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(3.5rem, 7vh, 5rem) 1.5rem 0;
+  pointer-events: none;
+  text-align: center;
+}
+
+.final-portrait-section__eyebrow {
+  justify-content: center;
+  color: rgba(255, 194, 212, 0.66);
+  font-size: 0.6rem;
+}
+
+.final-portrait-section__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+.final-portrait-section__fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.final-portrait-section__heart {
+  color: var(--rose);
+  font-size: clamp(3rem, 8vw, 5rem);
+  text-shadow:
+    0 0 30px rgba(240, 106, 141, 0.8),
+    0 0 90px rgba(240, 106, 141, 0.35);
+  animation: breathe 3.4s ease-in-out infinite;
+}
+
+.final-portrait-section__fallback-title {
+  font-family: var(--font-script);
+  font-size: clamp(2.8rem, 8vw, 5rem);
+  line-height: 0.95;
+  color: #ffe5ec;
+  text-shadow: 0 0 50px rgba(240, 106, 141, 0.28);
+}
+
+.final-portrait-section__fallback-copy {
+  max-width: 24rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 640px) {
+  .final-portrait-section__overlay {
+    padding-top: 4rem;
+  }
+
+  .final-portrait-section__eyebrow {
+    font-size: 0.54rem;
+  }
+}
+
+.final-portrait-section__title {
+  margin-top: 0.8rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 0.98;
+  color: #ffe9ec;
+  text-shadow: 0 0 40px rgba(240, 106, 141, 0.25);
+}
+
+.final-portrait-section__title-kicker {
+  display: block;
+  font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+  letter-spacing: 0.02em;
+}
+
+.final-portrait-section__title-name {
+  display: block;
+  margin-top: 0.05em;
+  font-family: var(--font-script);
+  font-size: clamp(2.6rem, 6.5vw, 4.8rem);
+  line-height: 0.9;
+  color: transparent;
+  background: linear-gradient(
+    118deg,
+    #ffe3e9 0%,
+    #f6a7b9 40%,
+    #e9c6a8 75%,
+    #ff9dbb 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(240, 106, 141, 0.35));
+  padding: 0.02em 0.1em 0.12em;
+}

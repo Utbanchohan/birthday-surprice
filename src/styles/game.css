@@ -1,0 +1,425 @@
+.game-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(5rem, 10vw, 9rem) 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.game-section__aura {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(240, 106, 141, 0.13),
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 10% 80%,
+      rgba(240, 211, 160, 0.06),
+      transparent 36%
+    );
+}
+
+.game-section__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.game-section__eyebrow {
+  justify-content: center;
+  color: rgba(255, 194, 212, 0.72);
+}
+
+.game-section__title {
+  max-width: 46rem;
+  margin-top: 1.2rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 5vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: #f8e9ec;
+  text-wrap: balance;
+}
+
+.game-section__note {
+  max-width: 32rem;
+  margin-top: 1rem;
+  color: var(--text-muted);
+  font-size: clamp(0.88rem, 1.3vw, 1rem);
+  font-weight: 300;
+  line-height: 1.75;
+  text-wrap: balance;
+}
+
+.game-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: clamp(24rem, 48vw, 32rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.game-card {
+  width: min(100%, 38rem);
+  padding: clamp(1.6rem, 4vw, 2.8rem);
+  border: 1px solid rgba(255, 194, 212, 0.2);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(255, 92, 138, 0.11),
+      transparent 55%
+    ),
+    linear-gradient(160deg, rgba(31, 13, 27, 0.94), rgba(8, 3, 9, 0.96));
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  text-align: left;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.game-progress {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 1.3rem;
+}
+
+.game-progress__dot {
+  flex: 1;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.game-progress__dot.is-active {
+  background: linear-gradient(90deg, var(--rose), var(--gold));
+  box-shadow: 0 0 12px rgba(240, 106, 141, 0.5);
+}
+
+.game-card__count {
+  color: rgba(240, 211, 160, 0.62);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.game-card__question {
+  margin-top: 0.8rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #f7e7ea;
+}
+
+.game-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+}
+
+.game-option {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(255, 194, 212, 0.16);
+  border-radius: 0.8rem;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    transform 0.3s var(--ease-out);
+}
+
+.game-option:hover:not(:disabled) {
+  transform: translateX(3px);
+  border-color: rgba(255, 157, 187, 0.5);
+  background: rgba(255, 157, 187, 0.07);
+}
+
+.game-option.is-selected {
+  border-color: rgba(255, 194, 212, 0.7);
+  background: rgba(240, 106, 141, 0.13);
+}
+
+.game-option:disabled {
+  cursor: default;
+}
+
+.game-option__marker {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid rgba(240, 211, 160, 0.24);
+  border-radius: 50%;
+  color: var(--gold);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+}
+
+.game-feedback {
+  min-height: 1.4rem;
+  margin-top: 1rem;
+  color: var(--blush);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+.game-envelope-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.game-envelope__kicker {
+  color: var(--blush);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  font-style: italic;
+}
+
+.envelope {
+  position: relative;
+  width: min(82vw, 21rem);
+  aspect-ratio: 1.55;
+  margin-top: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 28px 45px rgba(0, 0, 0, 0.5));
+}
+
+.envelope__back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 1px solid rgba(255, 194, 212, 0.22);
+  border-radius: 0.55rem;
+  background: linear-gradient(145deg, #5b1932, #2a0917 72%);
+}
+
+.envelope__letter {
+  position: absolute;
+  top: 8%;
+  right: 7%;
+  left: 7%;
+  z-index: 1;
+  height: 80%;
+  border-radius: 0.35rem;
+  background: linear-gradient(160deg, #f8e8dc, #efd3c8);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.envelope__flap {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 57%;
+  border-radius: 0.55rem 0.55rem 0 0;
+  background: linear-gradient(160deg, #76233f, #3f0c22);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition: transform 0.5s var(--ease-out);
+  transform-origin: top center;
+}
+
+.envelope:hover .envelope__flap {
+  transform: rotateX(18deg);
+}
+
+.envelope__seal {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #b23b57, #5f1127 72%);
+  color: #f3c6a5;
+  font-size: 0.9rem;
+  box-shadow:
+    0 8px 18px rgba(20, 3, 9, 0.45),
+    inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  transform: translate(-50%, -50%);
+}
+
+.envelope__copy {
+  position: absolute;
+  right: 0;
+  bottom: 1rem;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: #ffe9ec;
+  text-align: center;
+}
+
+.envelope__copy strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.envelope__copy small {
+  color: rgba(255, 233, 236, 0.58);
+  font-size: 0.55rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.game-envelope__hint {
+  margin-top: 1.4rem;
+  color: rgba(247, 236, 239, 0.42);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.game-continue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2.4rem;
+  color: rgba(255, 194, 212, 0.66);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.game-continue:hover {
+  color: var(--blush);
+}
+
+.game-continue__arrow {
+  animation: scroll-bob 2.4s ease-in-out infinite;
+}
+
+.letter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  background: rgba(5, 2, 7, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.game-letter {
+  width: min(100%, 48rem);
+  max-height: 88svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(125, 41, 66, 0.4) transparent;
+}
+
+.game-letter .letter__body {
+  margin-top: 1.2rem;
+}
+
+.letter__typed {
+  white-space: pre-wrap;
+  color: #481a27;
+  font-family: var(--font-hand);
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  line-height: 1.6;
+}
+
+.letter__cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  background: #7d2942;
+  vertical-align: -0.12em;
+  animation: letter-cursor 0.8s step-end infinite;
+}
+
+@keyframes letter-cursor {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.game-letter .letter__signature {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.game-letter .letter__signature.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 640px) {
+  .game-card {
+    padding: 1.35rem;
+    border-radius: 1.1rem;
+  }
+
+  .game-option {
+    padding: 0.8rem 0.85rem;
+    font-size: 0.82rem;
+  }
+
+  .letter-modal {
+    padding: 0.5rem;
+  }
+
+  .game-letter {
+    max-height: 92svh;
+    border-radius: 1rem;
+  }
+
+  .letter__typed {
+    font-size: 1.12rem;
+  }
+}
+
+.game-letter .letter__seal {
+  top: 0.9rem;
+}
+
+.envelope__copy strong {
+  color: #5b1f2f;
+}
+
+.envelope__copy small {
+  color: rgba(91, 31, 47, 0.6);
+}

@@ -25,3 +25,34 @@ export const finaleCopy = {
   blessing: 'May this year bring you everything your heart deserves.',
   closing: "Some people make ordinary days feel special. You're one of them. ♡",
 }
+
+export const gameQuestions = [
+  {
+    question: 'Are you ready for a little surprise?',
+    options: ['Yes', 'No'],
+    answer: 0,
+    correct: 'I knew it. Let us begin.',
+    wrong: 'Aww... that is not the answer I was hoping for.',
+  },
+  {
+    question: 'Do you know how special you are?',
+    options: ['Yes', 'No'],
+    answer: 0,
+    correct: 'You do. And I will keep reminding you.',
+    wrong: 'I wish you could see yourself the way I do.',
+  },
+  {
+    question: 'Will you let me spoil you today?',
+    options: ['Yes', 'No'],
+    answer: 0,
+    correct: 'Then let me spoil you today.',
+    wrong: 'A little piece of my heart just went quiet. Try again?',
+  },
+  {
+    question: 'Should we open your birthday letter?',
+    options: ['Yes', 'No'],
+    answer: 0,
+    correct: 'That is all I needed to hear.',
+    wrong: 'The letter can wait... but I would love it if you said yes.',
+  },
+]
