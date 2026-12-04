@@ -543,3 +543,27 @@
     opacity: 1;
   }
 }
+
+.portrait-photo-remove {
+  position: absolute;
+  bottom: clamp(1rem, 3vh, 1.75rem);
+  left: 50%;
+  z-index: 7;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgba(255, 194, 212, 0.22);
+  border-radius: 999px;
+  background: rgba(14, 6, 13, 0.62);
+  color: rgba(247, 236, 239, 0.58);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.portrait-photo-remove:hover {
+  border-color: rgba(255, 194, 212, 0.5);
+  color: rgba(255, 240, 244, 0.9);
+}

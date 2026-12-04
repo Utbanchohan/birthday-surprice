@@ -1,63 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useInView } from 'framer-motion'
 import AmbientPetals from '../components/AmbientPetals'
 import DronePortraitScene from '../components/DronePortraitScene'
-import { loadPortraitFile } from '../utils/portraitStorage'
-import { useDronePortrait } from '../hooks/useDronePortrait'
+import { useSessionPortrait } from '../utils/portraitSession'
 
 function FinalPortraitSection() {
   const sectionRef = useRef(null)
   const inView = useInView(sectionRef, { amount: 0.3, once: true })
   const activeInView = useInView(sectionRef, { amount: 0.05 })
-  const [source, setSource] = useState(null)
-  const [storageReady, setStorageReady] = useState(false)
-  const { status, portrait } = useDronePortrait(
-    source?.url ?? null,
-    source?.version ?? 'final',
-  )
-
-  const started = inView && storageReady && status === 'ready'
-
-  useEffect(() => {
-    let cancelled = false
-
-    const loadSavedPortrait = async () => {
-      try {
-        const file = await loadPortraitFile()
-
-        if (cancelled || !file) return
-
-        const url = URL.createObjectURL(file)
-
-        if (cancelled) {
-          URL.revokeObjectURL(url)
-          return
-        }
-
-        setSource({
-          url,
-          version: `final-${file.lastModified ?? 0}-${file.size ?? 0}`,
-        })
-      } catch {
-        // No saved image or storage is unavailable.
-      } finally {
-        if (!cancelled) setStorageReady(true)
-      }
-    }
-
-    void loadSavedPortrait()
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  useEffect(
-    () => () => {
-      if (source?.url) URL.revokeObjectURL(source.url)
-    },
-    [source],
-  )
+  const session = useSessionPortrait()
+  const portrait = session?.portrait ?? null
+  const started = inView && Boolean(portrait)
 
   return (
     <section
@@ -72,18 +25,7 @@ function FinalPortraitSection() {
       <span className="portrait-ring portrait-ring--two" aria-hidden="true" />
 
       <div className="final-portrait-section__scene">
-        {(!storageReady || status === 'loading') && (
-          <div className="final-portrait-section__loading" role="status">
-            <span className="portrait-section__loading-dots" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-            <p>Preparing your final portrait...</p>
-          </div>
-        )}
-
-        {storageReady && status === 'error' && (
+        {!portrait && (
           <div className="final-portrait-section__fallback">
             <span className="final-portrait-section__heart" aria-hidden="true">
               ♥
@@ -94,11 +36,13 @@ function FinalPortraitSection() {
           </div>
         )}
 
-        {status === 'ready' && portrait && (
+        {portrait && (
           <DronePortraitScene
             portrait={portrait}
             start={started}
             active={activeInView}
+            formationDuration={2200}
+            portraitOffsetY={-0.6}
           />
         )}
       </div>

@@ -32,7 +32,14 @@ function PortraitCamera({ worldWidth, worldHeight }) {
   return null
 }
 
-function DronePortraitScene({ portrait, start, active, recipientName }) {
+function DronePortraitScene({
+  portrait,
+  start,
+  active,
+  recipientName,
+  formationDuration = 4800,
+  portraitOffsetY = 0,
+}) {
   const reducedMotion = usePrefersReducedMotion()
   const [showFireworks, setShowFireworks] = useState(false)
   const [showGreeting, setShowGreeting] = useState(false)
@@ -40,23 +47,25 @@ function DronePortraitScene({ portrait, start, active, recipientName }) {
   useEffect(() => {
     if (!start) return undefined
 
-    const formationDuration = reducedMotion ? 3400 : 6500
+    const duration = reducedMotion
+      ? Math.min(formationDuration, 3400)
+      : formationDuration
 
     const fireworksTimer = setTimeout(
       () => setShowFireworks(true),
-      formationDuration + 700,
+      duration + 700,
     )
     const greetingLead = reducedMotion ? 1000 : 1500
     const greetingTimer = setTimeout(
       () => setShowGreeting(true),
-      Math.max(0, formationDuration - greetingLead),
+      Math.max(0, duration - greetingLead),
     )
 
     return () => {
       clearTimeout(fireworksTimer)
       clearTimeout(greetingTimer)
     }
-  }, [start, reducedMotion])
+  }, [start, reducedMotion, formationDuration])
 
   const worldWidth = portrait?.worldWidth ?? 3
   const worldHeight = portrait?.worldHeight ?? 4
@@ -83,11 +92,14 @@ function DronePortraitScene({ portrait, start, active, recipientName }) {
       >
         <PortraitCamera worldWidth={worldWidth} worldHeight={worldHeight} />
 
-        <ParticlePortrait
-          portrait={portrait}
-          start={start}
-          reducedMotion={reducedMotion}
-        />
+        <group position={[0, portraitOffsetY, 0]}>
+          <ParticlePortrait
+            portrait={portrait}
+            start={start}
+            reducedMotion={reducedMotion}
+            formationDuration={formationDuration}
+          />
+        </group>
 
         <DroneGreeting
           portrait={portrait}

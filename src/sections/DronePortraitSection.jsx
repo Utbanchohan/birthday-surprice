@@ -3,8 +3,17 @@ import { motion, useInView } from 'framer-motion'
 import DronePortraitScene from '../components/DronePortraitScene'
 import { useDronePortrait } from '../hooks/useDronePortrait'
 import { recipient } from '../data/content'
+import {
+  clearSessionPortrait,
+  setSessionPortrait,
+} from '../utils/portraitSession'
 import { clearPortraitCache } from '../utils/portraitParticles'
-import { loadPortraitFile, savePortraitFile } from '../utils/portraitStorage'
+import {
+  clearPortraitFile,
+  getPortraitFileKey,
+  loadPortraitFile,
+  savePortraitFile,
+} from '../utils/portraitStorage'
 
 const isDevelopment = import.meta.env.DEV
 const isSetupMode =
@@ -22,6 +31,7 @@ const acceptedExtensions = /\.(png|jpe?g|webp)$/i
 const defaultSource = {
   url: null,
   version: 'none',
+  cacheKey: null,
   isUpload: false,
   name: 'No photo yet',
 }
@@ -54,10 +64,22 @@ function DronePortraitSection({ experienceStarted = true }) {
   const { status, portrait, error } = useDronePortrait(
     source.url,
     source.version,
+    source.cacheKey,
   )
 
   const started = experienceStarted && inView && status === 'ready'
   const controlsEnabled = isSetupMode
+
+  useEffect(() => {
+    if (!portrait || !source.url) return
+
+    setSessionPortrait({
+      portrait,
+      url: source.url,
+      version: source.version,
+      cacheKey: source.cacheKey,
+    })
+  }, [portrait, source.url, source.version, source.cacheKey])
 
   useEffect(() => {
     let cancelled = false
@@ -75,9 +97,12 @@ function DronePortraitSection({ experienceStarted = true }) {
           return
         }
 
+        const fileKey = getPortraitFileKey(file)
+
         setSource({
           url,
-          version: `stored-${file.lastModified ?? 0}-${file.size ?? 0}`,
+          version: `stored-${fileKey}`,
+          cacheKey: `photo-${fileKey}`,
           isUpload: true,
           name: file.name || 'Saved portrait',
         })
@@ -142,9 +167,12 @@ function DronePortraitSection({ experienceStarted = true }) {
     setSelectionError('')
     setOriginalPreviewFailed(false)
     setControlsVisible(true)
+    const fileKey = getPortraitFileKey(file)
+
     setSource({
       url,
-      version: `upload-${file.lastModified}-${file.size}-${Date.now()}`,
+      version: `upload-${fileKey}-${Date.now()}`,
+      cacheKey: `photo-${fileKey}`,
       isUpload: true,
       name: file.name,
     })
@@ -160,6 +188,23 @@ function DronePortraitSection({ experienceStarted = true }) {
 
   const handleReplay = () => {
     if (status !== 'ready') return
+    setReplayKey((key) => key + 1)
+  }
+
+  const handleRemovePhoto = async () => {
+    clearPortraitCache()
+    clearSessionPortrait()
+
+    try {
+      await clearPortraitFile()
+    } catch {
+      // The photo can still be removed from this session.
+    }
+
+    setSource(defaultSource)
+    setHasCustomPortrait(false)
+    setOriginalPreviewFailed(false)
+    setSelectionError('')
     setReplayKey((key) => key + 1)
   }
 
@@ -265,6 +310,17 @@ function DronePortraitSection({ experienceStarted = true }) {
             Upload Your Photo
           </button>
         </div>
+      )}
+
+
+      {!isDevelopment && storageReady && hasCustomPortrait && status === 'ready' && (
+        <button
+          type="button"
+          className="portrait-photo-remove"
+          onClick={handleRemovePhoto}
+        >
+          Remove photo
+        </button>
       )}
 
       <input

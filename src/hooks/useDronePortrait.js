@@ -4,7 +4,7 @@ import {
   processPortrait,
 } from '../utils/portraitParticles'
 
-export function useDronePortrait(src, version = 'default') {
+export function useDronePortrait(src, version = 'default', cacheKey = null) {
   const particleCount = useMemo(() => getPortraitParticleBudget(), [])
   const sourceKey = `${src ?? ''}|${version}`
 
@@ -44,6 +44,7 @@ export function useDronePortrait(src, version = 'default') {
         const portrait = await processPortrait(src, {
           particleCount,
           version,
+          cacheKey,
         })
 
         if (cancelled) return
@@ -74,7 +75,7 @@ export function useDronePortrait(src, version = 'default') {
     return () => {
       cancelled = true
     }
-  }, [src, sourceKey, version, particleCount])
+  }, [src, sourceKey, version, cacheKey, particleCount])
 
   const isCurrent = state.key === sourceKey
 

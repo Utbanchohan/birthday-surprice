@@ -2,6 +2,10 @@ const DATABASE_NAME = 'birthday-surprise'
 const STORE_NAME = 'portrait'
 const PORTRAIT_KEY = 'drone-portrait'
 
+export function getPortraitFileKey(file) {
+  return `${file?.lastModified ?? 0}-${file?.size ?? 0}`
+}
+
 function openDatabase() {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
@@ -57,6 +61,27 @@ export async function loadPortraitFile() {
     request.onerror = () => {
       database.close()
       reject(request.error)
+    }
+  })
+}
+
+export async function clearPortraitFile() {
+  const database = await openDatabase()
+
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, 'readwrite')
+    transaction.objectStore(STORE_NAME).delete(PORTRAIT_KEY)
+    transaction.oncomplete = () => {
+      database.close()
+      resolve()
+    }
+    transaction.onerror = () => {
+      database.close()
+      reject(transaction.error)
+    }
+    transaction.onabort = () => {
+      database.close()
+      reject(transaction.error)
     }
   })
 }

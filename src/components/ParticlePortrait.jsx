@@ -18,7 +18,12 @@ function getPointSizeScale(count) {
   return 1.55
 }
 
-function ParticlePortrait({ portrait, start, reducedMotion = false }) {
+function ParticlePortrait({
+  portrait,
+  start,
+  reducedMotion = false,
+  formationDuration = 4800,
+}) {
   const startTimeRef = useRef(null)
   const count = portrait?.count ?? 0
 
@@ -98,7 +103,9 @@ function ParticlePortrait({ portrait, start, reducedMotion = false }) {
     }
 
     const elapsed = state.clock.elapsedTime - startTimeRef.current
-    const duration = reducedMotion ? 3.4 : 6.5
+    const duration = reducedMotion
+      ? Math.min(formationDuration / 1000, 3.4)
+      : formationDuration / 1000
     const progress = easeInOutCubic(elapsed / duration)
     const fade = Math.min(1, elapsed / 0.55)
 

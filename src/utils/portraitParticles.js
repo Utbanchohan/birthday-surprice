@@ -118,13 +118,15 @@ async function getPersonMask(canvas) {
 
 export function processPortrait(
   src,
-  { particleCount = 180000, version = 'default' } = {},
+  { particleCount = 180000, version = 'default', cacheKey = null } = {},
 ) {
   const count = Math.max(1, Math.round(particleCount))
-  const cacheKey = `${src}|${count}|${version}`
+  const portraitKey = cacheKey
+    ? `file:${cacheKey}|${count}`
+    : `${src}|${count}|${version}`
 
-  if (portraitCache.has(cacheKey)) {
-    return portraitCache.get(cacheKey)
+  if (portraitCache.has(portraitKey)) {
+    return portraitCache.get(portraitKey)
   }
 
   const promise = (async () => {
@@ -329,10 +331,10 @@ export function processPortrait(
     }
   })()
 
-  portraitCache.set(cacheKey, promise)
+  portraitCache.set(portraitKey, promise)
 
   promise.catch(() => {
-    portraitCache.delete(cacheKey)
+    portraitCache.delete(portraitKey)
   })
 
   return promise
